@@ -191,7 +191,11 @@ class UnlabeledDataExtractor:
         return self._interval_cache[well_id]
 
     def extract_file(self, input_path: Path) -> dict:
-        """Extract samples outside the 3W exclusion intervals."""
+        """
+        Extract samples outside the 3W exclusion intervals.
+
+        Empty extracted datasets are not saved.
+        """
         well_id = self.get_well_id(input_path.name)
 
         intervals = self.get_exclusion_intervals(well_id)
@@ -228,6 +232,27 @@ class UnlabeledDataExtractor:
         suffix = input_path.stem[match.end():]
         output_path = self.output_dir / f"WELL-{well_id}{suffix}.parquet"
 
+        # Do not create Parquet files with zero rows.
+        if extracted_df.empty:
+            if output_path.exists():
+                output_path.unlink()
+
+            print("  [SKIPPED] No samples remaining after extraction.")
+
+            return {
+                "well_id": well_id,
+                "input_file": input_path.name,
+                "output_file": None,
+                "original_samples": len(df),
+                "removed_samples": int(excluded_mask.sum()),
+                "remaining_samples": 0,
+                "removed_percentage": (
+                    100 * excluded_mask.sum() / len(df)
+                    if len(df) else 0.0
+                ),
+                "status": "skipped_empty",
+            }
+
         extracted_df.to_parquet(output_path)
 
         return {
@@ -241,6 +266,7 @@ class UnlabeledDataExtractor:
                 100 * excluded_mask.sum() / len(df)
                 if len(df) else 0.0
             ),
+            "status": "saved",
         }
 
     def validate_extraction(self) -> None:
@@ -248,7 +274,7 @@ class UnlabeledDataExtractor:
         Validate all generated files.
 
         Raise ValueError if any output sample belongs to a 3W
-        exclusion interval.
+        exclusion interval or if an empty output file exists.
         """
         output_files = sorted(self.output_dir.glob("*.parquet"))
 
@@ -260,9 +286,14 @@ class UnlabeledDataExtractor:
         for file_path in output_files:
             well_id = self.get_well_id(file_path.name)
 
-            intervals = self.get_exclusion_intervals(well_id)
             timestamps = self.load_timestamps(file_path)
 
+            if len(timestamps) == 0:
+                raise ValueError(
+                    f"Empty Parquet file found: {file_path.name}"
+                )
+
+            intervals = self.get_exclusion_intervals(well_id)
             matches = self.find_interval_matches(timestamps, intervals)
 
             if matches.any():
@@ -359,6 +390,11 @@ class UnlabeledDataExtractor:
                 f"  Remaining: {result['remaining_samples']:,}"
             )
 
+            if result["status"] == "saved":
+                print(f"  [SAVED] {result['output_file']}")
+            else:
+                print("  [SKIPPED] Empty output.")
+
         report = pd.DataFrame(results)
 
         print("\nExtraction summary:")
@@ -369,16 +405,21 @@ class UnlabeledDataExtractor:
                     "original_samples",
                     "removed_samples",
                     "remaining_samples",
-                    "removed_percentage",
+                    "status",
                 ]
             ].to_string(index=False)
         )
+
+        print("\nExtraction statistics:")
+        print(f"  Input files: {len(report)}")
+        print(f"  Saved files: {(report['status'] == 'saved').sum()}")
+        print(f"  Skipped files: {(report['status'] == 'skipped_empty').sum()}")
+        print(f"  Total remaining samples: {report['remaining_samples'].sum():,}")
 
         print("\nStarting independent validation...")
         self.validate_extraction()
 
         return report
-
 
 if __name__ == "__main__":
 
