@@ -1,283 +1,268 @@
-from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Optional, Sequence
-
-import numpy as np
+from typing import Any, Sequence
+from pydantic import Field, field_validator
 import pandas as pd
 
-@dataclass
-class DatasetOutputs:
-    """Saída de uma instância do dataset não rotulado."""
-
-    signal: pd.DataFrame
-    label: None = None
-    metadata: dict = field(default_factory=dict)
+from ThreeWToolkit.core import DatasetOutputs, BaseDataset, BaseDatasetConfig
 
 
-@dataclass
-class UnlabeledParquetDatasetConfig:
-    """Configuração do dataset real não rotulado."""
+class UnlabeledParquetDatasetConfig(BaseDatasetConfig):
+    """Configuration schema for loading an unlabeled Parquet dataset."""
 
-    path: Path | str
-    columns: Optional[Sequence[str]] = None
-    recursive: bool = True
-    parquet_engine: str = "pyarrow"
+    model_config = {"arbitrary_types_allowed": True}
 
-    def __post_init__(self):
-        self.path = Path(self.path)
+    path: Path | str = Field(
+        ...,
+        description="Path to the directory containing Parquet files.",
+    )
+
+    columns: list[str] | None = Field(
+        default=None,
+        description="Specific signal columns to load. Loads all columns if None.",
+    )
+
+    recursive: bool = Field(
+        default=True,
+        description="Whether to search for Parquet files recursively.",
+    )
+
+    parquet_engine: str = Field(
+        default="pyarrow",
+        description="Parquet engine used to read the files.",
+    )
+
+    @field_validator("path")
+    @classmethod
+    def validate_path(cls, value: Path | str) -> Path:
+        """Convert the provided path to Path."""
+        return Path(value) if isinstance(value, str) else value
 
 
-class UnlabeledParquetDataset:
-    """Dataset para múltiplos Parquets reais e não rotulados."""
+class UnlabeledParquetDataset(BaseDataset):
+    """
+    Dataset handler for unlabeled Parquet files.
+
+    Loads each Parquet file as an independent dataset instance.
+    No target column or labels are required.
+    """
 
     def __init__(self, config: UnlabeledParquetDatasetConfig):
+        """
+        Initialize the dataset.
+
+        Args:
+            config: Configuration for loading the dataset.
+        """
         self.config = config
-        self.root = Path(config.path)
+        self.root = Path(self.config.path)
 
         if not self.root.exists():
             raise FileNotFoundError(
-                f"Pasta do dataset não encontrada: {self.root.resolve()}"
+                f"Dataset directory not found: {self.root}"
             )
 
         if not self.root.is_dir():
             raise NotADirectoryError(
-                f"DATA_PATH precisa ser uma pasta: {self.root.resolve()}"
+                f"Dataset path is not a directory: {self.root}"
             )
 
-        # Descobre todos os Parquets disponíveis.
-        pattern = "**/*.parquet" if config.recursive else "*.parquet"
+        # Find all Parquet files
+        pattern = "**/*.parquet" if self.config.recursive else "*.parquet"
         self.files_events = sorted(self.root.glob(pattern))
 
         if not self.files_events:
             raise FileNotFoundError(
-                f"Nenhum arquivo .parquet encontrado em: {self.root.resolve()}"
+                f"No Parquet files found in: {self.root}"
             )
 
-        # Remove duplicatas caso algum caminho seja repetido.
-        self.files_events = list(dict.fromkeys(self.files_events))
-
     def __len__(self) -> int:
+        """Return the number of Parquet files."""
         return len(self.files_events)
 
     def __getitem__(self, idx: int) -> DatasetOutputs:
+        """Load and return one dataset instance."""
         return self.load_file(idx)
 
-    def _relative_path(self, path: Path) -> str:
-        return str(path.relative_to(self.root))
+    def _relative_path(self, path: Path) -> Path:
+        """Return a file path relative to the dataset root."""
+        return path.relative_to(self.root)
 
     def load_file(self, idx: int) -> DatasetOutputs:
-        """Carrega uma instância Parquet sem tentar obter rótulos."""
+        """
+        Load one Parquet file.
 
-        if not isinstance(idx, (int, np.integer)):
-            raise TypeError("idx precisa ser um inteiro.")
+        Args:
+            idx: Index of the file to load.
 
-        if idx < 0 or idx >= len(self):
-            raise IndexError(
-                f"Índice {idx} fora do intervalo [0, {len(self) - 1}]."
-            )
-
+        Returns:
+            DatasetOutputs containing signals, no labels, and metadata.
+        """
         file_path = self.files_events[idx]
+        relative_path = self._relative_path(file_path)
 
-        df = pd.read_parquet(
+        parquet_file = pd.read_parquet(
             file_path,
             engine=self.config.parquet_engine,
         )
 
-        if not isinstance(df, pd.DataFrame):
-            raise TypeError(
-                f"O arquivo {file_path} não foi carregado como DataFrame."
+        # Select the requested signal columns
+        if self.config.columns is not None:
+            missing_columns = (
+                set(self.config.columns) - set(parquet_file.columns)
             )
 
-        # Seleção opcional de sensores/variáveis.
-        if self.config.columns is not None:
-            requested = list(self.config.columns)
-            missing = [c for c in requested if c not in df.columns]
-
-            if missing:
+            if missing_columns:
                 raise ValueError(
-                    f"Colunas ausentes em {self._relative_path(file_path)}: "
-                    f"{missing}"
+                    f"Columns not found in {relative_path}: "
+                    f"{sorted(missing_columns)}"
                 )
 
-            signal_df = df.loc[:, requested].copy()
+            signal_df = parquet_file[self.config.columns]
         else:
-            signal_df = df.copy()
-
-        metadata = {
-            "file_name": file_path.name,
-            "relative_path": self._relative_path(file_path),
-            "absolute_path": str(file_path.resolve()),
-            "event_type": "real",
-            "event_class": None,
-            "labeled": False,
-            "n_rows": len(signal_df),
-            "n_columns": len(signal_df.columns),
-            "columns": signal_df.columns.tolist(),
-        }
+            signal_df = parquet_file
 
         return DatasetOutputs(
             signal=signal_df,
             label=None,
-            metadata=metadata,
+            metadata={
+                "file_name": relative_path.name,
+                "file_path": str(relative_path),
+            },
         )
 
     def get_file_list(self) -> list[Path]:
-        """Retorna a lista dos arquivos Parquet encontrados."""
-        return self.files_events.copy()
+        """Return the list of Parquet files relative to the dataset root."""
+        return [
+            self._relative_path(path)
+            for path in self.files_events
+        ]
 
-    def schema_summary(self, max_files: Optional[int] = None) -> pd.DataFrame:
-        """Resume nome, tamanho, número de linhas e colunas dos arquivos."""
+    def schema_summary(self) -> pd.DataFrame:
+        """
+        Return a summary of the columns found in the dataset.
 
-        files = self.files_events
-        if max_files is not None:
-            files = files[:max_files]
+        The summary includes column names, data types, and the number
+        of files in which each column is present.
+        """
+        schemas: dict[str, set[str]] = {}
 
-        rows = []
+        for file_path in self.files_events:
+            parquet_file = pd.read_parquet(
+                file_path,
+                engine=self.config.parquet_engine,
+            )
 
-        for path in files:
-            df = pd.read_parquet(path, engine=self.config.parquet_engine)
+            for column, dtype in parquet_file.dtypes.items():
+                schemas.setdefault(column, set()).add(str(dtype))
 
-            rows.append({
-                "file_name": path.name,
-                "relative_path": self._relative_path(path),
-                "size_MB": path.stat().st_size / (1024 ** 2),
-                "n_rows": len(df),
-                "n_columns": len(df.columns),
-                "columns": ", ".join(map(str, df.columns)),
-                "dtypes": ", ".join(
-                    f"{c}:{df[c].dtype}" for c in df.columns
-                ),
-            })
+        return pd.DataFrame(
+            [
+                {
+                    "column": column,
+                    "dtype": ", ".join(sorted(dtypes)),
+                    "n_files": sum(
+                        column in pd.read_parquet(
+                            file_path,
+                            engine=self.config.parquet_engine,
+                        ).columns
+                        for file_path in self.files_events
+                    ),
+                }
+                for column, dtypes in sorted(schemas.items())
+            ]
+        )
 
-        return pd.DataFrame(rows)
+    def validate_files(self) -> list[dict[str, Any]]:
+        """
+        Validate the Parquet files and configured columns.
 
-    def validate_files(
-        self,
-        max_files: Optional[int] = None,
-        require_same_columns: bool = False,
-        allow_empty: bool = False,
-    ) -> pd.DataFrame:
-        """Valida se os Parquets podem ser lidos e têm estrutura coerente."""
+        Returns:
+            A list containing validation errors. An empty list means
+            all files passed validation.
+        """
+        errors = []
 
-        files = self.files_events
-        if max_files is not None:
-            files = files[:max_files]
-
-        results = []
-
-        reference_columns = None
-
-        for path in files:
-            result = {
-                "file_name": path.name,
-                "relative_path": self._relative_path(path),
-                "read_ok": False,
-                "non_empty": False,
-                "n_rows": 0,
-                "n_columns": 0,
-                "has_nan": False,
-                "same_columns": True,
-                "error": None,
-            }
+        for file_path in self.files_events:
+            relative_path = self._relative_path(file_path)
 
             try:
-                df = pd.read_parquet(
-                    path,
+                parquet_file = pd.read_parquet(
+                    file_path,
                     engine=self.config.parquet_engine,
                 )
 
-                result["read_ok"] = True
-                result["n_rows"] = len(df)
-                result["n_columns"] = len(df.columns)
-                result["non_empty"] = len(df) > 0
-                result["has_nan"] = bool(df.isna().any().any())
-
-                current_columns = list(df.columns)
-
-                if reference_columns is None:
-                    reference_columns = current_columns
-                else:
-                    result["same_columns"] = (
-                        current_columns == reference_columns
+                if self.config.columns is not None:
+                    missing_columns = (
+                        set(self.config.columns)
+                        - set(parquet_file.columns)
                     )
 
-                if not allow_empty and len(df) == 0:
-                    result["error"] = "Arquivo vazio."
-
-                if (
-                    require_same_columns
-                    and not result["same_columns"]
-                ):
-                    result["error"] = "Colunas diferentes do primeiro arquivo."
+                    if missing_columns:
+                        errors.append(
+                            {
+                                "file": str(relative_path),
+                                "error": (
+                                    "Missing columns: "
+                                    f"{sorted(missing_columns)}"
+                                ),
+                            }
+                        )
 
             except Exception as exc:
-                result["error"] = f"{type(exc).__name__}: {exc}"
+                errors.append(
+                    {
+                        "file": str(relative_path),
+                        "error": str(exc),
+                    }
+                )
 
-            results.append(result)
-
-        return pd.DataFrame(results)
+        return errors
 
     def load_instances_by_variable(
         self,
-        variables: Optional[list[str]] = None,
-    ) -> dict[str, list[np.ndarray]]:
-        """Retorna {variável: [array_da_instância, ...]}.
-
-        Arquivos que não possuem uma variável solicitada são ignorados para
-        aquela variável.
+        variables: Sequence[str] | None = None,
+    ) -> dict[str, list[Any]]:
         """
+        Load all instances grouped by signal variable.
 
-        if variables is None:
-            if self.config.columns is None:
-                # Descobre as colunas a partir do primeiro arquivo.
-                first = self.load_file(0).signal
-                variables = first.columns.tolist()
-            else:
-                variables = list(self.config.columns)
+        Args:
+            variables: Variables to load. If None, uses the configured
+                columns.
 
-        data_map: dict[str, list[np.ndarray]] = {
-            var: [] for var in variables
+        Returns:
+            Dictionary mapping each variable to its list of arrays.
+        """
+        target_variables = (
+            list(variables)
+            if variables is not None
+            else (self.config.columns or [])
+        )
+
+        data_map: dict[str, list[Any]] = {
+            variable: [] for variable in target_variables
         }
 
         for idx in range(len(self)):
             signal_df = self.load_file(idx).signal
 
-            for var in variables:
-                if var in signal_df.columns:
-                    values = signal_df[var].to_numpy()
-                    data_map[var].append(values)
+            for variable in target_variables:
+                if variable in signal_df.columns:
+                    data_map[variable].append(
+                        signal_df[variable].to_numpy()
+                    )
 
         return data_map
 
-    def describe(self, max_files: Optional[int] = None) -> pd.DataFrame:
-        """Estatísticas básicas das variáveis numéricas."""
-
-        files = self.files_events
-        if max_files is not None:
-            files = files[:max_files]
-
-        rows = []
-
-        for path in files:
-            df = pd.read_parquet(
-                path,
-                engine=self.config.parquet_engine,
-            )
-
-            numeric = df.select_dtypes(include=np.number)
-
-            for column in numeric.columns:
-                values = numeric[column].to_numpy(dtype=float)
-
-                rows.append({
-                    "file_name": path.name,
-                    "variable": column,
-                    "n": len(values),
-                    "min": np.nanmin(values) if len(values) else np.nan,
-                    "max": np.nanmax(values) if len(values) else np.nan,
-                    "mean": np.nanmean(values) if len(values) else np.nan,
-                    "std": np.nanstd(values) if len(values) else np.nan,
-                    "nan_count": int(np.isnan(values).sum()),
-                })
-
-        return pd.DataFrame(rows)
+    def describe(self) -> dict[str, Any]:
+        """Return basic information about the dataset."""
+        return {
+            "path": str(self.root),
+            "n_files": len(self),
+            "recursive": self.config.recursive,
+            "columns": self.config.columns,
+            "parquet_engine": self.config.parquet_engine,
+            "files": [
+                str(self._relative_path(path))
+                for path in self.files_events
+            ],
+        }
