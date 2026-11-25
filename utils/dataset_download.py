@@ -5,7 +5,7 @@ from ThreeWToolkit.dataset import ParquetDatasetConfig
 
 
 def main():
-    dataset_path = Path("dataset")
+    dataset_path = Path("3W")
 
     ParquetDatasetConfig(
         path=dataset_path,
