@@ -12,6 +12,8 @@ histograms/
 
 vector_histograms/
 
+nan_analysis/
+
 # Environments
 .env
 .venv
