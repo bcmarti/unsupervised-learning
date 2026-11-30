@@ -7,12 +7,10 @@ src/unsupervised_learning.egg-info/
 3W/
 
 unlabeled_dataset_without_3w/
-
 histograms/
-
 vector_histograms/
-
 nan_analysis/
+checkpoints/
 
 # Environments
 .env
