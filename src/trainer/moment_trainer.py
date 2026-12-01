@@ -3,6 +3,8 @@ from pathlib import Path
 from typing import Optional
 
 import random
+from time import perf_counter
+
 import numpy as np
 import pandas as pd
 import torch
@@ -10,6 +12,7 @@ import torch
 from torch import nn
 from torch.utils.data import Dataset, DataLoader
 from momentfm import MOMENTPipeline
+from tqdm.auto import tqdm
 
 
 class _ToolkitWindowDataset(Dataset):
@@ -455,20 +458,42 @@ class MOMENTTrainer:
 
         return weighted_error.sum() / denominator
 
+    @staticmethod
+    def _format_time(seconds: float) -> str:
+        """Format a duration as HH:MM:SS."""
+        total_seconds = int(seconds)
+        hours, remainder = divmod(total_seconds, 3600)
+        minutes, seconds = divmod(remainder, 60)
+        return f"{hours:02d}:{minutes:02d}:{seconds:02d}"
+
     # ---------------------------------------------------------
     # Training and validation
     # ---------------------------------------------------------
 
-    def _run_epoch(self, dataloader, training: bool):
+    def _run_epoch(
+        self,
+        dataloader,
+        training: bool,
+        epoch: int,
+    ):
         self.model.train(training)
 
         total_loss = 0.0
         total_samples = 0
 
+        phase = "Train" if training else "Validation"
+        progress = tqdm(
+            dataloader,
+            desc=f"{phase} | Epoch {epoch}/{self.epochs}",
+            unit="batch",
+            dynamic_ncols=True,
+            leave=False,
+        )
+
         context = torch.enable_grad() if training else torch.no_grad()
 
         with context:
-            for batch in dataloader:
+            for batch in progress:
                 batch = batch.to(
                     self.device,
                     dtype=torch.float32,
@@ -508,6 +533,13 @@ class MOMENTTrainer:
                 batch_size = batch.shape[0]
                 total_loss += loss.item() * batch_size
                 total_samples += batch_size
+
+                progress.set_postfix(
+                    loss=f"{total_loss / total_samples:.6f}"
+                )
+
+        if total_samples == 0:
+            raise RuntimeError("The dataloader produced no samples.")
 
         return total_loss / total_samples
 
@@ -555,11 +587,15 @@ class MOMENTTrainer:
         print("[FIT] Iniciando treinamento...", flush=True)
 
         best_val_loss = float("inf")
+        training_start = perf_counter()
 
         for epoch in range(1, self.epochs + 1):
+            epoch_start = perf_counter()
+
             train_loss = self._run_epoch(
                 train_loader,
                 training=True,
+                epoch=epoch,
             )
 
             metrics = {
@@ -571,6 +607,7 @@ class MOMENTTrainer:
                 val_loss = self._run_epoch(
                     val_loader,
                     training=False,
+                    epoch=epoch,
                 )
 
                 metrics["val_loss"] = val_loss
@@ -610,6 +647,12 @@ class MOMENTTrainer:
                 self.optimizer.param_groups[0]["lr"]
             )
 
+            epoch_time = perf_counter() - epoch_start
+            elapsed_time = perf_counter() - training_start
+
+            metrics["epoch_time"] = epoch_time
+            metrics["elapsed_time"] = elapsed_time
+
             self.history.append(metrics)
 
             val_message = (
@@ -623,7 +666,17 @@ class MOMENTTrainer:
                 f"| train_loss: {train_loss:.6f}"
                 f"{val_message}"
                 f" | lr: {metrics['learning_rate']:.2e}"
+                f" | epoch_time: {self._format_time(epoch_time)}"
+                f" | elapsed: {self._format_time(elapsed_time)}",
+                flush=True,
             )
+
+        total_time = perf_counter() - training_start
+        print(
+            f"[FIT] Treinamento concluído em "
+            f"{self._format_time(total_time)}.",
+            flush=True,
+        )
 
         return self.history
 
