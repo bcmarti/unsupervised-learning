@@ -5,6 +5,7 @@ __pycache__/
 src/unsupervised_learning.egg-info/
 
 3W/
+3W_stitched/
 
 unlabeled_dataset_without_3w/
 histograms/
