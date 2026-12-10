@@ -6,6 +6,8 @@ from dataset import (
     UnlabeledParquetDatasetConfig,
     UnlabeledParquetDataset,
     validate_windowed_dataset,
+    separate_dataset_class,
+    merge_dataset_class,
 )
 
 from resampler import ResampledParquetDataset
@@ -46,11 +48,13 @@ NORMALIZE_NORM = "l2"
 
 WINDOW_SIZE = 128
 OVERLAP = 0.5
+PAD_START = True
 PAD_LAST_WINDOW = False
 PAD_VALUE = 0.0
 
 VALIDATE_WINDOWS = False
 
+DATASET_DEBUG = False
 
 # ============================================================================
 # CONFIGURAÇÃO DO MOMENT TRAINER
@@ -104,22 +108,119 @@ print("Dataset não-rotulado criado com sucesso!")
 print(f"Pasta: {unlabeled_dataset.root.resolve()}")
 print(f"Quantidade de arquivos Parquet: {len(unlabeled_dataset)}")
 
-# Trocar depois para usar apenas parte dos eventos na validação
-threew = ParquetDatasetConfig(path=THREEW_PATH,
+threew_val = ParquetDatasetConfig(path=THREEW_PATH,
                               event_type=["real"],
                               target_class=[0],
                               columns=SIGNAL_COLUMNS).build()
 
-print("Dataset 3W criado com sucesso!")
+print("Dataset 3W para validação criado com sucesso!")
+
+threew_test = ParquetDatasetConfig(path=THREEW_PATH,
+                              event_type=["real"],
+                              target_class=[1,2,3,4,5,6,7,8,9],
+                              target_column="state",
+                              columns=SIGNAL_COLUMNS + ["class"]).build()
+
+print("Dataset 3W para teste criado com sucesso!")
 
 # Aplicar resampling
-threew = ResampledParquetDataset(
-    dataset=threew,
+threew_val = ResampledParquetDataset(
+    dataset=threew_val,
     step_size=60,
     step_method="slice",
 )
 
-print("Dataset 3W reamostrado para 1 minuto.")
+print("Dataset 3W para validação reamostrado para 1 minuto.")
+
+threew_test = ResampledParquetDataset(
+    dataset=threew_test,
+    step_size=60,
+    step_method="slice",
+)
+
+print("Dataset 3W para teste reamostrado para 1 minuto.")
+
+threew_test_signals, threew_test_classes = separate_dataset_class(
+    threew_test
+)
+
+# ============================================================================
+# DEBUG — INSPEÇÃO DOS DATASETS E LABELS
+# ============================================================================
+
+def inspect_dataset(name, dataset):
+    print(f"\n{'=' * 70}")
+    print(f"DATASET: {name}")
+    print(f"{'=' * 70}")
+
+    print("Tipo:", type(dataset))
+    print("Quantidade de eventos:", len(dataset))
+
+    event = dataset[0]
+
+    print("\nTipo do primeiro evento:", type(event))
+
+    # Atributos do objeto
+    if hasattr(event, "model_fields"):
+        print("Model fields:", event.model_fields.keys())
+
+    if hasattr(event, "model_dump"):
+        print("Model dump keys:", event.model_dump().keys())
+
+    # Atributos disponíveis
+    print("\nAtributos relevantes:")
+    for attr in ["signal", "label", "metadata", "data"]:
+        print(f"  {attr}: {hasattr(event, attr)}")
+
+    # Sinais
+    if hasattr(event, "signal"):
+        print("\nSignal:")
+        print("  Tipo:", type(event.signal))
+        print("  Shape:", getattr(event.signal, "shape", None))
+        print("  Colunas:", getattr(event.signal, "columns", None))
+
+    # Labels
+    if hasattr(event, "label"):
+        print("\nLabel:")
+        print("  Tipo:", type(event.label))
+
+        if event.label is not None:
+            print("  Shape:", getattr(event.label, "shape", None))
+            print("  Nome:", getattr(event.label, "name", None))
+            print("  Valores:")
+            print(event.label.value_counts(dropna=False).head(20))
+    else:
+        print("\nLabel: atributo inexistente")
+
+    # Metadados
+    if hasattr(event, "metadata"):
+        print("\nMetadata:")
+        print(event.metadata)
+
+def inspect_labels(dataset, name):
+    print(f"\n{'=' * 60}")
+    print(name)
+
+    event = dataset[0]
+
+    print("Signal:", type(event.signal))
+    print("Signal shape:", event.signal.shape)
+
+    print("Label:", type(event.label))
+
+    if event.label is not None:
+        print("Label shape:", event.label.shape)
+        print("Label name:", event.label.name)
+        print("Label counts:")
+        print(event.label.value_counts(dropna=False))
+
+    print("Metadata:", event.metadata)
+
+if DATASET_DEBUG:
+    inspect_dataset("UNLABELED", unlabeled_dataset)
+    inspect_dataset("3W VALIDATION", threew_val)
+    inspect_dataset("3W TEST", threew_test)
+
 
 # ============================================================================
 # 2. PRÉ-PROCESSAMENTO
@@ -150,11 +251,20 @@ transformed_unlabeled = transformer.transform(
     unlabeled_dataset
 )
 
-transformed_threew = transformer.transform(
-    threew
+transformed_threew_val = transformer.transform(
+    threew_val
 )
 
-print("[OK] Pré-processamento aplicado às duas bases.")
+transformed_threew_test = transformer.transform(
+    threew_test_signals
+)
+
+print("[OK] Pré-processamento aplicado às três bases.")
+
+transformed_threew_test = merge_dataset_class(
+    transformed_threew_test,
+    threew_test_classes,
+)
 
 # ============================================================================
 # 3. WINDOWING
@@ -165,6 +275,7 @@ windowing_transformer = TransformConfig(
         window_size=WINDOW_SIZE,
         overlap=OVERLAP,
         pad_last_window=PAD_LAST_WINDOW,
+        pad_start=PAD_START,
         pad_value=PAD_VALUE,
     )
 ).build()
@@ -181,11 +292,16 @@ windowed_unlabeled = windowing_transformer.transform(
 )
 
 # Windowing da base de validação
-windowed_threew = windowing_transformer.transform(
-    transformed_threew
+windowed_threew_val = windowing_transformer.transform(
+    transformed_threew_val
 )
 
-print("[OK] Windowing aplicado às duas bases.")
+# Windowing da base de teste
+windowed_threew_test = windowing_transformer.transform(
+    transformed_threew_test
+)
+
+print("[OK] Windowing aplicado às três bases.")
 
 # ============================================================================
 # 4. VALIDATION — WINDOW FORMAT FOR MOMENT
@@ -204,12 +320,19 @@ if VALIDATE_WINDOWS:
     print("\nValidando dataset de validação...")
 
     validate_windowed_dataset(
-        dataset=windowed_threew,
+        dataset=windowed_threew_val,
         window_size=WINDOW_SIZE,
         expected_variables=SIGNAL_COLUMNS,
     )
 
     print("[OK] Ambos os datasets foram validados.")
+
+if DATASET_DEBUG:
+    inspect_labels(threew_test, "After resampling")
+    inspect_labels(transformed_threew_test, "After preprocessing")
+    inspect_labels(windowed_threew_test, "After windowing")
+
+    breakpoint()
 
 
 # ============================================================================
@@ -255,7 +378,7 @@ print("[OK] MOMENTTrainer inicializado.")
 
 history = trainer.fit(
     train_dataset=windowed_unlabeled,
-    val_dataset=windowed_threew,
+    val_dataset=windowed_threew_val,
     save_best_to=SAVE_BEST_TO,
 )
 
