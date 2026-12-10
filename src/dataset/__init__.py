@@ -6,9 +6,16 @@ from .unlabeled_dataset import (
 
 from .validate_windowed_dataset import validate_windowed_dataset
 
+from .dataset_outputs_utils import (
+    separate_dataset_class,
+    merge_dataset_class
+)
+
 __all__ = [
     "DatasetOutputs",
     "UnlabeledParquetDatasetConfig",
     "UnlabeledParquetDataset",
-    "validate_windowed_dataset"
+    "validate_windowed_dataset",
+    "separate_dataset_class",
+    "merge_dataset_class",
 ]
