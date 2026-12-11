@@ -12,6 +12,7 @@ from dataset import (
 
 from resampler import ResampledParquetDataset
 from trainer import MOMENTTrainer
+from eval import MOMENTReconstructionEvaluator
 
 from ThreeWToolkit.preprocessing import (
     CleanSignalsConfig,
@@ -46,7 +47,7 @@ RESAMPLING_STEP_METHOD = "slice"
 IMPUTE_STRATEGY = "mean"
 NORMALIZE_NORM = "l2"
 
-WINDOW_SIZE = 128
+WINDOW_SIZE = 512
 OVERLAP = 0.5
 PAD_START = True
 PAD_LAST_WINDOW = False
@@ -62,8 +63,8 @@ DATASET_DEBUG = False
 
 MODEL_SIZE = "small"
 
-BATCH_SIZE = 8
-EPOCHS = 2
+BATCH_SIZE = 16
+EPOCHS = 50
 
 LEARNING_RATE = 1e-4
 WEIGHT_DECAY = 1e-5
@@ -383,3 +384,24 @@ history = trainer.fit(
 )
 
 print("[OK] Treinamento finalizado.")
+
+# ============================================================================
+# 7. Evaluation
+# ============================================================================
+
+trainer.load_model_weights(SAVE_BEST_TO)
+
+evaluator = MOMENTReconstructionEvaluator(
+    trainer=trainer,
+    window_size=WINDOW_SIZE,
+    overlap=OVERLAP,
+    pad_start=PAD_START,
+    batch_size=BATCH_SIZE,
+)
+
+evaluation_results = evaluator.evaluate(
+    dataset=windowed_threew_test,
+    output_dir="evaluation",
+)
+
+print(evaluation_results["metrics"])
