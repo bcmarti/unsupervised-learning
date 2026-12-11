@@ -79,7 +79,7 @@ To download the **3W Dataset 2.0.0**, open a new prompt window in this repositor
 python utils/dataset_download.py
 ```
 
-The dataset will be downloaded in `dataset` folder.
+The dataset will be downloaded in `3W` folder.
 
 ## Troubleshooting
 
