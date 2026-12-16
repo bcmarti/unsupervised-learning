@@ -79,7 +79,58 @@ To download the **3W Dataset 2.0.0**, open a new prompt window in this repositor
 python utils/dataset_download.py
 ```
 
-The dataset will be downloaded in `dataset` folder.
+The dataset will be downloaded in `3W` folder.
+
+## Running an experiment
+
+To run an experiment, first you must create a YAML file with the parameters that will be used. Check `experiments/experiment_001.yml` for reference. After that, run the following command:
+
+```bash
+python script.py --config experiments/<experiment-name>.yml
+```
+
+For long-running experiments, especially when connected to a remote server via SSH, it is recommended to use nohup to keep the process running even if the SSH connection is interrupted or closed.
+
+For example:
+
+```bash
+nohup python -u script.py --config experiments/<experiment-name>.yml > logs/<experiment-name>.log 2>&1 < /dev/null &
+```
+
+The output will be redirected to a log file, allowing you to monitor the experiment without keeping the SSH session open.
+
+To follow the log in real time, use:
+
+```bash
+tail -f logs/<experiment-name>.log
+```
+
+Press Ctrl+C to stop following the log. This will not terminate the experiment itself.
+
+## Running multiple experiments sequentially
+
+Simply run the following command in terminal:
+
+```bash
+nohup bash -c '
+python -u run.py --config experiments/experiment_001.yaml > logs/experiment_001.log 2>&1 ;
+python -u run.py --config experiments/experiment_002.yaml > logs/experiment_002.log 2>&1 ;
+python -u run.py --config experiments/experiment_003.yaml > logs/experiment_003.log 2>&1
+' > logs/runner.log 2>&1 < /dev/null &
+```
+
+To check the progress in an individual experiment:
+
+```bash
+tail -f logs/experiment_001.log
+```
+
+To check the coordinator progress:
+
+```bash
+tail -f logs/runner.log
+```
+
 
 ## Troubleshooting
 
