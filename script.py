@@ -23,6 +23,9 @@ from ThreeWToolkit.preprocessing import (
 
 from ThreeWToolkit.dataset import ParquetDatasetConfig, TransformConfig
 from ThreeWToolkit.feature_extraction import WindowingConfig
+import yaml
+import argparse
+from pathlib import Path
 
 # ============================================================================
 # CONFIGURAÇÃO DOS DADOS NÃO ROTULADOS
@@ -30,57 +33,11 @@ from ThreeWToolkit.feature_extraction import WindowingConfig
 
 UNLABELED_PATH = "unlabeled_dataset_without_3w"
 THREEW_PATH = "3W"
-
-SIGNAL_COLUMNS = ['ABER-CKGL', 'ABER-CKP', 'ESTADO-DHSV', 'ESTADO-M1', 
-                  'ESTADO-M2', 'ESTADO-PXO', 'ESTADO-SDV-GL', 'ESTADO-SDV-P', 
-                  'ESTADO-W1', 'ESTADO-W2', 'ESTADO-XO', 'P-ANULAR', 
-                  'P-JUS-BS', 'P-JUS-CKGL', 'P-JUS-CKP', 'P-MON-CKGL', 
-                  'P-MON-CKP', 'P-MON-SDV-P', 'P-PDG', 'PT-P', 
-                  'P-TPT', 'QBS', 'QGL', 'T-JUS-CKP', 
-                  'T-MON-CKP', 'T-PDG', 'T-TPT']
 RECURSIVE = True
 
 # Resampling exclusivo da base 3W
 RESAMPLING_STEP_SIZE = 60
 RESAMPLING_STEP_METHOD = "slice"
-
-IMPUTE_STRATEGY = "mean"
-NORMALIZE_NORM = "l2"
-
-WINDOW_SIZE = 512
-OVERLAP = 0.5
-PAD_START = True
-PAD_LAST_WINDOW = False
-PAD_VALUE = 0.0
-
-VALIDATE_WINDOWS = False
-
-DATASET_DEBUG = False
-
-# ============================================================================
-# CONFIGURAÇÃO DO MOMENT TRAINER
-# ============================================================================
-
-MODEL_SIZE = "small"
-
-BATCH_SIZE = 16
-EPOCHS = 50
-
-LEARNING_RATE = 1e-4
-WEIGHT_DECAY = 1e-5
-
-MASK_RATIO = 0.3
-HEAD_DROPOUT = 0.1
-
-OPTIMIZER = "AdamW"
-OPTIMIZER_KWARGS = {}
-
-SCHEDULER = None
-SCHEDULER_KWARGS = {}
-
-FREEZE_EMBEDDER = True
-FREEZE_ENCODER = True
-FREEZE_HEAD = False
 
 NUM_WORKERS = 0
 GRADIENT_CLIP = 1.0
@@ -89,7 +46,58 @@ DEVICE = None  # None: seleção automática pelo trainer
 
 SEED = 42
 
-SAVE_BEST_TO = "checkpoints/moment_best.pt"
+VALIDATE_WINDOWS = False
+
+DATASET_DEBUG = False
+
+parser = argparse.ArgumentParser()
+parser.add_argument("--config", type=Path, required=True)
+args = parser.parse_args()
+
+with args.config.open("r", encoding="utf-8") as file:
+    CONFIG = yaml.safe_load(file)
+
+# Name of the YAML file, without extension
+CONFIG_NAME = args.config.stem
+
+# Output paths based on configuration name
+SAVE_BEST_TO = f"checkpoints/{CONFIG_NAME}.pt"
+OUTPUT_DIR = f"evaluation/{CONFIG_NAME}"
+
+# Create output directories
+Path("checkpoints").mkdir(parents=True, exist_ok=True)
+Path(OUTPUT_DIR).mkdir(parents=True, exist_ok=True)
+
+SIGNAL_COLUMNS = CONFIG["signal_columns"]
+
+IMPUTE_STRATEGY = CONFIG["preprocessing"]["impute_strategy"]
+NORMALIZE_NORM = CONFIG["preprocessing"]["normalize_norm"]
+
+WINDOW_SIZE = CONFIG["windowing"]["window_size"]
+OVERLAP = CONFIG["windowing"]["overlap"]
+PAD_START = CONFIG["windowing"]["pad_start"]
+PAD_LAST_WINDOW = CONFIG["windowing"]["pad_last_window"]
+PAD_VALUE = CONFIG["windowing"]["pad_value"]
+
+MODEL_SIZE = CONFIG["model"]["model_size"]
+MASK_RATIO = CONFIG["model"]["mask_ratio"]
+HEAD_DROPOUT = CONFIG["model"]["head_dropout"]
+
+FREEZE_EMBEDDER = CONFIG["model"]["freeze_embedder"]
+FREEZE_ENCODER = CONFIG["model"]["freeze_encoder"]
+FREEZE_HEAD = CONFIG["model"]["freeze_head"]
+
+BATCH_SIZE = CONFIG["training"]["batch_size"]
+EPOCHS = CONFIG["training"]["epochs"]
+
+LEARNING_RATE = CONFIG["training"]["learning_rate"]
+WEIGHT_DECAY = CONFIG["training"]["weight_decay"]
+
+OPTIMIZER = CONFIG["training"]["optimizer"]
+OPTIMIZER_KWARGS = CONFIG["training"]["optimizer_kwargs"]
+
+SCHEDULER = CONFIG["training"]["scheduler"]
+SCHEDULER_KWARGS = CONFIG["training"]["scheduler_kwargs"]
 
 
 # ============================================================================
@@ -401,7 +409,7 @@ evaluator = MOMENTReconstructionEvaluator(
 
 evaluation_results = evaluator.evaluate(
     dataset=windowed_threew_test,
-    output_dir="evaluation",
+    output_dir=OUTPUT_DIR,
 )
 
 print(evaluation_results["metrics"])
