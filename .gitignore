@@ -12,6 +12,7 @@ histograms/
 vector_histograms/
 nan_analysis/
 checkpoints/
+evaluation/*
 
 # Environments
 .env
