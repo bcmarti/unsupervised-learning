@@ -1,0 +1,258 @@
+2026-12-11 13:50:05,771 | INFO | ThreeWToolkit.dataset.parquet_dataset | Dataset found at 3W
+2026-12-11 13:50:05,772 | INFO | ThreeWToolkit.dataset.parquet_dataset | Validating dataset integrity...
+2026-12-11 13:50:05,772 | INFO | ThreeWToolkit.dataset.parquet_dataset | Dataset integrity check passed!
+2026-12-11 13:50:05,829 | INFO | ThreeWToolkit.dataset.parquet_dataset | Dataset found at 3W
+2026-12-11 13:50:05,829 | INFO | ThreeWToolkit.dataset.parquet_dataset | Validating dataset integrity...
+2026-12-11 13:50:05,829 | INFO | ThreeWToolkit.dataset.parquet_dataset | Dataset integrity check passed!
+2026-12-11 13:51:06,972 | INFO | httpx | HTTP Request: HEAD https://huggingface.co/AutonLab/MOMENT-1-small/resolve/main/config.json "HTTP/1.1 307 Temporary Redirect"
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+2026-12-11 13:51:06,973 | WARNING | huggingface_hub.utils._http | Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+2026-12-11 13:51:06,979 | INFO | httpx | HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/AutonLab/MOMENT-1-small/411e288267f82cce86296dbe4d6c8bc533cc162f/config.json?%2FAutonLab%2FMOMENT-1-small%2Fresolve%2Fmain%2Fconfig.json=&etag=%228001b2ca08030badec2c1380b5914c8a4cf1c0ca%22 "HTTP/1.1 200 OK"
+2026-12-11 13:51:06,994 | INFO | root | Setting d_model to 512
+2026-12-11 13:51:07,335 | INFO | root | Initializing pre-trained transformer from google/flan-t5-small.
+2026-12-11 13:51:07,335 | INFO | root | Enabling gradient checkpointing.
+2026-12-11 13:51:07,479 | INFO | httpx | HTTP Request: HEAD https://huggingface.co/AutonLab/MOMENT-1-small/resolve/main/model.safetensors "HTTP/1.1 302 Found"
+Dataset não-rotulado criado com sucesso!
+Pasta: /nfs/home/bruno.martins/projeto_mestrado/unsupervised_learning/unlabeled_dataset_without_3w
+Quantidade de arquivos Parquet: 48
+Dataset 3W para validação criado com sucesso!
+Dataset 3W para teste criado com sucesso!
+Dataset 3W para validação reamostrado para 1 minuto.
+Dataset 3W para teste reamostrado para 1 minuto.
+[OK] Pré-processamento aplicado às três bases.
+[OK] Windowing aplicado às três bases.
+[OK] MOMENTTrainer inicializado.
+[FIT] Preparando dataset de treinamento...
+[DATASET] Processando evento 1/48
+[DATASET] Processando evento 11/48
+[DATASET] Processando evento 21/48
+[DATASET] Processando evento 31/48
+[DATASET] Processando evento 41/48
+[FIT] Treinamento preparado: 84,187 janelas.
+[FIT] Preparando dataset de validação...
+[DATASET] Processando evento 1/594
+[DATASET] Processando evento 11/594
+[DATASET] Processando evento 21/594
+[DATASET] Processando evento 31/594
+[DATASET] Processando evento 41/594
+[DATASET] Processando evento 51/594
+[DATASET] Processando evento 61/594
+[DATASET] Processando evento 71/594
+[DATASET] Processando evento 81/594
+[DATASET] Processando evento 91/594
+[DATASET] Processando evento 101/594
+[DATASET] Processando evento 111/594
+[DATASET] Processando evento 121/594
+[DATASET] Processando evento 131/594
+[DATASET] Processando evento 141/594
+[DATASET] Processando evento 151/594
+[DATASET] Processando evento 161/594
+[DATASET] Processando evento 171/594
+[DATASET] Processando evento 181/594
+[DATASET] Processando evento 191/594
+[DATASET] Processando evento 201/594
+[DATASET] Processando evento 211/594
+[DATASET] Processando evento 221/594
+[DATASET] Processando evento 231/594
+[DATASET] Processando evento 241/594
+[DATASET] Processando evento 251/594
+[DATASET] Processando evento 261/594
+[DATASET] Processando evento 271/594
+[DATASET] Processando evento 281/594
+[DATASET] Processando evento 291/594
+[DATASET] Processando evento 301/594
+[DATASET] Processando evento 311/594
+[DATASET] Processando evento 321/594
+[DATASET] Processando evento 331/594
+[DATASET] Processando evento 341/594
+[DATASET] Processando evento 351/594
+[DATASET] Processando evento 361/594
+[DATASET] Processando evento 371/594
+[DATASET] Processando evento 381/594
+[DATASET] Processando evento 391/594
+[DATASET] Processando evento 401/594
+[DATASET] Processando evento 411/594
+[DATASET] Processando evento 421/594
+[DATASET] Processando evento 431/594
+[DATASET] Processando evento 441/594
+[DATASET] Processando evento 451/594
+[DATASET] Processando evento 461/594
+[DATASET] Processando evento 471/594
+[DATASET] Processando evento 481/594
+[DATASET] Processando evento 491/594
+[DATASET] Processando evento 501/594
+[DATASET] Processando evento 511/594
+[DATASET] Processando evento 521/594
+[DATASET] Processando evento 531/594
+[DATASET] Processando evento 541/594
+[DATASET] Processando evento 551/594
+[DATASET] Processando evento 561/594
+[DATASET] Processando evento 571/594
+[DATASET] Processando evento 581/594
+[DATASET] Processando evento 591/594
+[FIT] Validação preparada: 1,112 janelas.
+[FIT] Iniciando treinamento...
+Model saved to: checkpoints/moment_best.pt
+Epoch [1/50] | train_loss: 0.002113 | val_loss: 0.000265 | lr: 1.00e-04 | epoch_time: 00:07:45 | elapsed: 00:07:45
+Epoch [2/50] | train_loss: 0.001457 | val_loss: 0.000338 | lr: 1.00e-04 | epoch_time: 00:07:41 | elapsed: 00:15:27
+Epoch [3/50] | train_loss: 0.001432 | val_loss: 0.000411 | lr: 1.00e-04 | epoch_time: 00:07:41 | elapsed: 00:23:08
+Epoch [4/50] | train_loss: 0.001389 | val_loss: 0.000390 | lr: 1.00e-04 | epoch_time: 00:07:40 | elapsed: 00:30:49
+Epoch [5/50] | train_loss: 0.001423 | val_loss: 0.000421 | lr: 1.00e-04 | epoch_time: 00:07:41 | elapsed: 00:38:31
+Epoch [6/50] | train_loss: 0.001391 | val_loss: 0.000414 | lr: 1.00e-04 | epoch_time: 00:07:32 | elapsed: 00:46:03
+Epoch [7/50] | train_loss: 0.001378 | val_loss: 0.000532 | lr: 1.00e-04 | epoch_time: 00:07:43 | elapsed: 00:53:46
+Epoch [8/50] | train_loss: 0.001364 | val_loss: 0.000443 | lr: 1.00e-04 | epoch_time: 00:07:44 | elapsed: 01:01:30
+Epoch [9/50] | train_loss: 0.001376 | val_loss: 0.000494 | lr: 1.00e-04 | epoch_time: 00:07:45 | elapsed: 01:09:15
+Epoch [10/50] | train_loss: 0.001395 | val_loss: 0.000438 | lr: 1.00e-04 | epoch_time: 00:07:44 | elapsed: 01:17:00
+Epoch [11/50] | train_loss: 0.001378 | val_loss: 0.000350 | lr: 1.00e-04 | epoch_time: 00:07:45 | elapsed: 01:24:46
+Epoch [12/50] | train_loss: 0.001382 | val_loss: 0.000543 | lr: 1.00e-04 | epoch_time: 00:07:46 | elapsed: 01:32:32
+Epoch [13/50] | train_loss: 0.001373 | val_loss: 0.000344 | lr: 1.00e-04 | epoch_time: 00:07:31 | elapsed: 01:40:04
+Epoch [14/50] | train_loss: 0.001383 | val_loss: 0.000415 | lr: 1.00e-04 | epoch_time: 00:07:46 | elapsed: 01:47:51
+Epoch [15/50] | train_loss: 0.001422 | val_loss: 0.000440 | lr: 1.00e-04 | epoch_time: 00:07:47 | elapsed: 01:55:38
+Epoch [16/50] | train_loss: 0.001400 | val_loss: 0.000297 | lr: 1.00e-04 | epoch_time: 00:07:44 | elapsed: 02:03:22
+Epoch [17/50] | train_loss: 0.001400 | val_loss: 0.000351 | lr: 1.00e-04 | epoch_time: 00:07:46 | elapsed: 02:11:09
+Epoch [18/50] | train_loss: 0.001390 | val_loss: 0.000390 | lr: 1.00e-04 | epoch_time: 00:07:46 | elapsed: 02:18:55
+Epoch [19/50] | train_loss: 0.001386 | val_loss: 0.000652 | lr: 1.00e-04 | epoch_time: 00:07:46 | elapsed: 02:26:42
+Epoch [20/50] | train_loss: 0.001391 | val_loss: 0.000404 | lr: 1.00e-04 | epoch_time: 00:07:33 | elapsed: 02:34:15
+Epoch [21/50] | train_loss: 0.001392 | val_loss: 0.000566 | lr: 1.00e-04 | epoch_time: 00:07:45 | elapsed: 02:42:00
+Epoch [22/50] | train_loss: 0.001378 | val_loss: 0.000407 | lr: 1.00e-04 | epoch_time: 00:07:47 | elapsed: 02:49:47
+Epoch [23/50] | train_loss: 0.001366 | val_loss: 0.000280 | lr: 1.00e-04 | epoch_time: 00:07:45 | elapsed: 02:57:32
+Epoch [24/50] | train_loss: 0.001393 | val_loss: 0.000581 | lr: 1.00e-04 | epoch_time: 00:07:46 | elapsed: 03:05:18
+Model saved to: checkpoints/moment_best.pt
+Epoch [25/50] | train_loss: 0.001378 | val_loss: 0.000254 | lr: 1.00e-04 | epoch_time: 00:07:45 | elapsed: 03:13:04
+Epoch [26/50] | train_loss: 0.001406 | val_loss: 0.000363 | lr: 1.00e-04 | epoch_time: 00:07:45 | elapsed: 03:20:49
+Epoch [27/50] | train_loss: 0.001367 | val_loss: 0.000384 | lr: 1.00e-04 | epoch_time: 00:07:31 | elapsed: 03:28:21
+Epoch [28/50] | train_loss: 0.001381 | val_loss: 0.000465 | lr: 1.00e-04 | epoch_time: 00:07:46 | elapsed: 03:36:07
+Epoch [29/50] | train_loss: 0.001385 | val_loss: 0.000321 | lr: 1.00e-04 | epoch_time: 00:07:45 | elapsed: 03:43:53
+Epoch [30/50] | train_loss: 0.001432 | val_loss: 0.000301 | lr: 1.00e-04 | epoch_time: 00:07:43 | elapsed: 03:51:36
+Epoch [31/50] | train_loss: 0.001386 | val_loss: 0.000451 | lr: 1.00e-04 | epoch_time: 00:07:45 | elapsed: 03:59:22
+Epoch [32/50] | train_loss: 0.001383 | val_loss: 0.000299 | lr: 1.00e-04 | epoch_time: 00:07:46 | elapsed: 04:07:08
+Epoch [33/50] | train_loss: 0.001401 | val_loss: 0.000464 | lr: 1.00e-04 | epoch_time: 00:07:34 | elapsed: 04:14:42
+Epoch [34/50] | train_loss: 0.001429 | val_loss: 0.000338 | lr: 1.00e-04 | epoch_time: 00:07:42 | elapsed: 04:22:25
+Epoch [35/50] | train_loss: 0.001400 | val_loss: 0.000544 | lr: 1.00e-04 | epoch_time: 00:07:45 | elapsed: 04:30:10
+Epoch [36/50] | train_loss: 0.001369 | val_loss: 0.000427 | lr: 1.00e-04 | epoch_time: 00:07:47 | elapsed: 04:37:58
+Epoch [37/50] | train_loss: 0.001383 | val_loss: 0.000318 | lr: 1.00e-04 | epoch_time: 00:07:43 | elapsed: 04:45:42
+Epoch [38/50] | train_loss: 0.001363 | val_loss: 0.000391 | lr: 1.00e-04 | epoch_time: 00:07:46 | elapsed: 04:53:28
+Epoch [39/50] | train_loss: 0.001402 | val_loss: 0.000325 | lr: 1.00e-04 | epoch_time: 00:07:45 | elapsed: 05:01:13
+Epoch [40/50] | train_loss: 0.001405 | val_loss: 0.000458 | lr: 1.00e-04 | epoch_time: 00:07:30 | elapsed: 05:08:43
+Epoch [41/50] | train_loss: 0.001362 | val_loss: 0.000431 | lr: 1.00e-04 | epoch_time: 00:07:46 | elapsed: 05:16:29
+Epoch [42/50] | train_loss: 0.001395 | val_loss: 0.000433 | lr: 1.00e-04 | epoch_time: 00:07:46 | elapsed: 05:24:16
+Epoch [43/50] | train_loss: 0.001367 | val_loss: 0.000325 | lr: 1.00e-04 | epoch_time: 00:07:45 | elapsed: 05:32:01
+Epoch [44/50] | train_loss: 0.001384 | val_loss: 0.000410 | lr: 1.00e-04 | epoch_time: 00:07:45 | elapsed: 05:39:46
+Epoch [45/50] | train_loss: 0.001385 | val_loss: 0.000483 | lr: 1.00e-04 | epoch_time: 00:07:46 | elapsed: 05:47:32
+Epoch [46/50] | train_loss: 0.001387 | val_loss: 0.000367 | lr: 1.00e-04 | epoch_time: 00:07:44 | elapsed: 05:55:17
+Epoch [47/50] | train_loss: 0.001377 | val_loss: 0.000363 | lr: 1.00e-04 | epoch_time: 00:07:32 | elapsed: 06:02:49
+Epoch [48/50] | train_loss: 0.001403 | val_loss: 0.000284 | lr: 1.00e-04 | epoch_time: 00:07:46 | elapsed: 06:10:36
+Epoch [49/50] | train_loss: 0.001403 | val_loss: 0.000532 | lr: 1.00e-04 | epoch_time: 00:07:44 | elapsed: 06:18:20
+Epoch [50/50] | train_loss: 0.001378 | val_loss: 0.000397 | lr: 1.00e-04 | epoch_time: 00:07:46 | elapsed: 06:26:06
+[FIT] Treinamento concluído em 06:26:06.
+[OK] Treinamento finalizado.
+Model weights loaded from: checkpoints/moment_best.pt
+[EVALUATION] Extracting windows...
+[EXTRACTION] Discarded 763 windows with missing or invalid class labels.
+[EVALUATION] 783 valid windows found.
+[EVALUATION] Running reconstruction...
+[EVALUATION] Aggregating overlapping windows...
+[EVALUATION] Calculating window- and event-level metrics...
+[EVALUATION] Selecting homogeneous best/worst windows...
+[RANKING] normal: 114 homogeneous windows evaluated.
+[RANKING] failure: 600 homogeneous windows evaluated.
+[EVALUATION] Generating reconstruction plots...
+Saved reconstruction plot: evaluation/normal_best_ABER-CKP.png
+Saved reconstruction plot: evaluation/normal_best_ESTADO-DHSV.png
+Saved reconstruction plot: evaluation/normal_best_ESTADO-M1.png
+Saved reconstruction plot: evaluation/normal_best_ESTADO-M2.png
+Saved reconstruction plot: evaluation/normal_best_ESTADO-PXO.png
+Saved reconstruction plot: evaluation/normal_best_ESTADO-SDV-GL.png
+Saved reconstruction plot: evaluation/normal_best_ESTADO-SDV-P.png
+Saved reconstruction plot: evaluation/normal_best_ESTADO-W1.png
+Saved reconstruction plot: evaluation/normal_best_ESTADO-W2.png
+Saved reconstruction plot: evaluation/normal_best_ESTADO-XO.png
+Saved reconstruction plot: evaluation/normal_best_P-ANULAR.png
+Saved reconstruction plot: evaluation/normal_best_P-JUS-CKGL.png
+Saved reconstruction plot: evaluation/normal_best_P-MON-CKP.png
+Saved reconstruction plot: evaluation/normal_best_P-PDG.png
+Saved reconstruction plot: evaluation/normal_best_P-TPT.png
+Saved reconstruction plot: evaluation/normal_best_QGL.png
+Saved reconstruction plot: evaluation/normal_best_T-JUS-CKP.png
+Saved reconstruction plot: evaluation/normal_best_T-TPT.png
+Saved reconstruction plot: evaluation/normal_worst_ABER-CKP.png
+Saved reconstruction plot: evaluation/normal_worst_ESTADO-DHSV.png
+Saved reconstruction plot: evaluation/normal_worst_ESTADO-M1.png
+Saved reconstruction plot: evaluation/normal_worst_ESTADO-M2.png
+Saved reconstruction plot: evaluation/normal_worst_ESTADO-PXO.png
+Saved reconstruction plot: evaluation/normal_worst_ESTADO-SDV-GL.png
+Saved reconstruction plot: evaluation/normal_worst_ESTADO-SDV-P.png
+Saved reconstruction plot: evaluation/normal_worst_ESTADO-W1.png
+Saved reconstruction plot: evaluation/normal_worst_ESTADO-W2.png
+Saved reconstruction plot: evaluation/normal_worst_ESTADO-XO.png
+Saved reconstruction plot: evaluation/normal_worst_P-ANULAR.png
+Saved reconstruction plot: evaluation/normal_worst_P-JUS-CKGL.png
+Saved reconstruction plot: evaluation/normal_worst_P-MON-CKP.png
+Saved reconstruction plot: evaluation/normal_worst_P-PDG.png
+Saved reconstruction plot: evaluation/normal_worst_P-TPT.png
+Saved reconstruction plot: evaluation/normal_worst_QGL.png
+Saved reconstruction plot: evaluation/normal_worst_T-JUS-CKP.png
+Saved reconstruction plot: evaluation/normal_worst_T-TPT.png
+Saved reconstruction plot: evaluation/failure_best_ABER-CKP.png
+Saved reconstruction plot: evaluation/failure_best_ESTADO-DHSV.png
+Saved reconstruction plot: evaluation/failure_best_ESTADO-M1.png
+Saved reconstruction plot: evaluation/failure_best_ESTADO-M2.png
+Saved reconstruction plot: evaluation/failure_best_ESTADO-PXO.png
+Saved reconstruction plot: evaluation/failure_best_ESTADO-SDV-GL.png
+Saved reconstruction plot: evaluation/failure_best_ESTADO-SDV-P.png
+Saved reconstruction plot: evaluation/failure_best_ESTADO-W1.png
+Saved reconstruction plot: evaluation/failure_best_ESTADO-W2.png
+Saved reconstruction plot: evaluation/failure_best_ESTADO-XO.png
+Saved reconstruction plot: evaluation/failure_best_P-ANULAR.png
+Saved reconstruction plot: evaluation/failure_best_P-JUS-CKGL.png
+Saved reconstruction plot: evaluation/failure_best_P-MON-CKP.png
+Saved reconstruction plot: evaluation/failure_best_P-PDG.png
+Saved reconstruction plot: evaluation/failure_best_P-TPT.png
+Saved reconstruction plot: evaluation/failure_best_QGL.png
+Saved reconstruction plot: evaluation/failure_best_T-JUS-CKP.png
+Saved reconstruction plot: evaluation/failure_best_T-TPT.png
+Saved reconstruction plot: evaluation/failure_worst_ABER-CKP.png
+Saved reconstruction plot: evaluation/failure_worst_ESTADO-DHSV.png
+Saved reconstruction plot: evaluation/failure_worst_ESTADO-M1.png
+Saved reconstruction plot: evaluation/failure_worst_ESTADO-M2.png
+Saved reconstruction plot: evaluation/failure_worst_ESTADO-PXO.png
+Saved reconstruction plot: evaluation/failure_worst_ESTADO-SDV-GL.png
+Saved reconstruction plot: evaluation/failure_worst_ESTADO-SDV-P.png
+Saved reconstruction plot: evaluation/failure_worst_ESTADO-W1.png
+Saved reconstruction plot: evaluation/failure_worst_ESTADO-W2.png
+Saved reconstruction plot: evaluation/failure_worst_ESTADO-XO.png
+Saved reconstruction plot: evaluation/failure_worst_P-ANULAR.png
+Saved reconstruction plot: evaluation/failure_worst_P-JUS-CKGL.png
+Saved reconstruction plot: evaluation/failure_worst_P-MON-CKP.png
+Saved reconstruction plot: evaluation/failure_worst_P-PDG.png
+Saved reconstruction plot: evaluation/failure_worst_P-TPT.png
+Saved reconstruction plot: evaluation/failure_worst_QGL.png
+Saved reconstruction plot: evaluation/failure_worst_T-JUS-CKP.png
+Saved reconstruction plot: evaluation/failure_worst_T-TPT.png
+[EVALUATION] Generating event-level vector histograms...
+Generated histogram: evaluation/vector_histograms/window_normal.png
+Generated statistics: evaluation/vector_histograms/window_normal_statistics.csv
+Generated histogram: evaluation/vector_histograms/window_failure.png
+Generated statistics: evaluation/vector_histograms/window_failure_statistics.csv
+Generated histogram: evaluation/vector_histograms/event_normal.png
+Generated statistics: evaluation/vector_histograms/event_normal_statistics.csv
+Generated histogram: evaluation/vector_histograms/event_transient.png
+Generated statistics: evaluation/vector_histograms/event_transient_statistics.csv
+Generated histogram: evaluation/vector_histograms/event_anomaly.png
+Generated statistics: evaluation/vector_histograms/event_anomaly_statistics.csv
+Generated histogram: evaluation/vector_histograms/event_failure.png
+Generated statistics: evaluation/vector_histograms/event_failure_statistics.csv
+[HISTOGRAM] Shared window-level X-axis range: (0.0, 7.031761781853308)
+[HISTOGRAM] Shared event-level X-axis range: (0.0, 7.031761781853308)
+[HISTOGRAM] Shared window-level Y-axis range: (0.0, 1.0)
+[HISTOGRAM] Shared event-level Y-axis range: (0.0, 1.0)
+[EVALUATION] Complete.
+                 n_timesteps  n_values  ...  max_absolute_error      bias
+group                                   ...                              
+window_normal          17328    311904  ...            3.405556  0.000354
+window_failure         91200   1641600  ...            7.031460  0.000567
+event_normal           19712    354816  ...            3.405556  0.000555
+event_transient        82377   1482786  ...            7.031460  0.000553
+event_anomaly            599     10782  ...            1.734884  0.000725
+event_failure          82976   1493568  ...            7.031460  0.000554
+[6 rows x 7 columns]
