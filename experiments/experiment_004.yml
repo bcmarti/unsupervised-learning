@@ -1,0 +1,82 @@
+
+# ==========================================
+# Data
+# ==========================================
+
+signal_columns:
+  - ABER-CKGL
+  - ABER-CKP
+  - ESTADO-DHSV
+  - ESTADO-M1
+  - ESTADO-M2
+  - ESTADO-PXO
+  - ESTADO-SDV-GL
+  - ESTADO-SDV-P
+  - ESTADO-W1
+  - ESTADO-W2
+  - ESTADO-XO
+  - P-ANULAR
+  - P-JUS-BS
+  - P-JUS-CKGL
+  - P-JUS-CKP
+  - P-MON-CKGL
+  - P-MON-CKP
+  - P-MON-SDV-P
+  - P-PDG
+  - PT-P
+  - P-TPT
+  - QBS
+  - QGL
+  - T-JUS-CKP
+  - T-MON-CKP
+  - T-PDG
+  - T-TPT
+
+# ==========================================
+# Preprocessing
+# ==========================================
+
+preprocessing:
+  impute_strategy: mean
+  normalize_norm: l2
+
+# ==========================================
+# Windowing
+# ==========================================
+
+windowing:
+  window_size: 512
+  overlap: 0.5
+  pad_start: true
+  pad_last_window: false
+  pad_value: 0.0
+
+# ==========================================
+# Model
+# ==========================================
+
+model:
+  model_size: large
+  mask_ratio: 0.3
+  head_dropout: 0.1
+
+  freeze_embedder: true
+  freeze_encoder: true
+  freeze_head: false
+
+# ==========================================
+# Training
+# ==========================================
+
+training:
+  batch_size: 16
+  epochs: 50
+
+  learning_rate: 0.0001
+  weight_decay: 0.00001
+
+  optimizer: AdamW
+  optimizer_kwargs: {}
+
+  scheduler: null
+  scheduler_kwargs: {}
