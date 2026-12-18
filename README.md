@@ -113,9 +113,9 @@ Simply run the following command in terminal:
 
 ```bash
 nohup bash -c '
-python -u script.py --config experiments/experiment_001.yaml > logs/experiment_001.log 2>&1 ;
-python -u script.py --config experiments/experiment_002.yaml > logs/experiment_002.log 2>&1 ;
-python -u script.py --config experiments/experiment_003.yaml > logs/experiment_003.log 2>&1
+python -u script.py --config experiments/experiment_001.yml > logs/experiment_001.log 2>&1 ;
+python -u script.py --config experiments/experiment_002.yml > logs/experiment_002.log 2>&1 ;
+python -u script.py --config experiments/experiment_003.yml > logs/experiment_003.log 2>&1
 ' > logs/runner.log 2>&1 < /dev/null &
 ```
 
